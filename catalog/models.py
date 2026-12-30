@@ -45,8 +45,6 @@ class Product(models.Model):
         """Валидация: проверка типов и очистка."""
         if not isinstance(self.name, str):
             raise ValueError("Наименование должно быть строкой.")
-        if not isinstance(self.price, (int, float)):
-            raise ValueError("Цена должна быть числом.")
         self.name = self.name.strip()  # Очистка пробелов, акценты в Unicode OK
 
 class Contact(models.Model):
