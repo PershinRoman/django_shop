@@ -1,19 +1,16 @@
-"""Кастомная команда для загрузки тестовых данных."""
-from django.core.management.base import BaseCommand
 from django.core.management import call_command
+from django.core.management.base import BaseCommand
+from django.db import transaction
+
 from catalog.models import Category, Product
 
+
 class Command(BaseCommand):
-    """Команда load_test_data."""
-    help = 'Загружает тестовые данные с удалением старых'
+    help = 'Удаляет товары и категории и загружает тестовый каталог.'
 
-    def handle(self, *args, **kwargs):
-        # Удаление старых данных O(n) по моделям
-        Product.objects.all().delete()  # Линейно по кол-ву
+    @transaction.atomic
+    def handle(self, *args, **options):
+        Product.objects.all().delete()
         Category.objects.all().delete()
-
-        # Загрузка фикстур
-        call_command('loaddata', 'categories.json')
-        call_command('loaddata', 'products.json')
-
+        call_command('loaddata', 'category.json', 'product.json', stdout=self.stdout)
         self.stdout.write(self.style.SUCCESS('Данные загружены!'))
